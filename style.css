@@ -762,6 +762,13 @@ footer {
   font-family: 'Montserrat', sans-serif;
   line-height: 1.4;
   word-break: break-word;
+  white-space: pre-line;
+}
+
+.msg a {
+  color: inherit;
+  font-weight: bold;
+  text-decoration: underline;
 }
 
 .msg.bot {

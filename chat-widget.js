@@ -44,7 +44,19 @@
   function adicionarMensagem(texto, tipo) {
     const div = document.createElement('div');
     div.className = `msg ${tipo}`;
-    div.textContent = texto;
+    // Mostra o texto e transforma links em <a> sem usar innerHTML
+    String(texto).split(/(https?:\/\/\S+)/).forEach(parte => {
+      if (/^https?:\/\//.test(parte)) {
+        const a = document.createElement('a');
+        a.href = parte;
+        a.textContent = parte.includes('wa.me') ? 'Abrir WhatsApp' : parte;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        div.appendChild(a);
+      } else {
+        div.appendChild(document.createTextNode(parte));
+      }
+    });
     messagesEl.appendChild(div);
     messagesEl.scrollTop = messagesEl.scrollHeight;
     return div;
