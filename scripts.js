@@ -10,7 +10,7 @@ async function carregarCatalogo() {
     exibirProdutos(catalogo);
   } catch (erro) {
     document.getElementById('catalogo').innerHTML =
-      '<p style="text-align:center; margin:2rem;">Não consegui carregar o catálogo agora. Tente novamente em instantes.</p>';
+      '<p class="aviso">Não consegui carregar o catálogo agora. Tente novamente em instantes.</p>';
   }
 }
 
@@ -20,7 +20,7 @@ let imagensModal = [];
 function formatarPreco(preco) {
   const valor = Number(preco);
   if (!valor || valor <= 0) return "Consulte o preço";
-  return `R$ ${valor.toFixed(2)}`;
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
 function atualizarImagemModal() {
@@ -144,7 +144,7 @@ function exibirProdutos(produtos) {
   container.innerHTML = "";
 
   if (produtos.length === 0) {
-    container.innerHTML = `<p style="text-align:center; font-size:1.2rem; margin: 2rem;">Nenhum produto encontrado.</p>`;
+    container.innerHTML = `<p class="aviso">Nenhum produto encontrado. Tente limpar os filtros.</p>`;
     return;
   }
 
@@ -152,11 +152,19 @@ function exibirProdutos(produtos) {
     const card = document.createElement("div");
     card.classList.add("product-card");
     card.innerHTML = `
-      <img src="${produto.imagens[0]}" alt="${produto.nome}">
-      <h3>${produto.nome}</h3>
-      <p>${formatarPreco(produto.preco)}</p>
-      <button class="ver-mais-btn">Ver detalhes</button>
+      <div class="card-foto"><img src="${produto.imagens[0]}" alt="${produto.nome}" loading="lazy"></div>
+      <div class="card-corpo">
+        <h3>${produto.nome}</h3>
+        <p class="preco ${Number(produto.preco) > 0 ? '' : 'consulta'}">${formatarPreco(produto.preco)}</p>
+        <button class="ver-mais-btn">Ver detalhes</button>
+      </div>
     `;
+    // Sem foto (arquivo ausente): troca a imagem quebrada por um aviso discreto
+    const foto = card.querySelector(".card-foto");
+    foto.querySelector("img").addEventListener("error", () => {
+      foto.classList.add("sem-foto");
+      foto.textContent = "Foto em breve";
+    });
     card.querySelector(".ver-mais-btn").addEventListener("click", () => abrirModal(produto));
     container.appendChild(card);
   });
@@ -181,7 +189,7 @@ function limparFiltros() {
   document.getElementById("tamanhoFilter").value = "";
   document.getElementById("generoFilter").value = "";
   document.querySelectorAll(".genero-tab").forEach(t => t.classList.remove("ativo"));
-  document.querySelector(".genero-tab[data-genero='']").classList.add("ativo");
+  document.querySelector(".genero-tab[data-genero='']")?.classList.add("ativo");
   exibirProdutos(catalogo);
 }
 

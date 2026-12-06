@@ -206,12 +206,12 @@ body {
 }
 
 .btn-secundario {
-  background-color: #ecf0f1;
+  background-color: #fdf6ee;
   color: var(--secondary-color);
 }
 
 .btn-secundario:hover {
-  background-color: #bdc3c7;
+  background-color: #e0cbb5;
 }
 
 /* FORMULÁRIO */
@@ -351,7 +351,7 @@ tbody tr:hover {
 }
 
 .btn-editar {
-  background-color: #3498db;
+  background-color: var(--accent-color);
   color: #fff;
 }
 
@@ -495,5 +495,18 @@ tbody tr:hover {
 
   .backup-container {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Foco visível para teclado */
+:focus-visible {
+  outline: 3px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
