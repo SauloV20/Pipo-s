@@ -73,6 +73,8 @@ function inicializarEventos() {
     btn.addEventListener('click', () => mudarAba(btn.dataset.tab));
   });
 
+  document.getElementById('btnZerarRelatorio').addEventListener('click', zerarRelatorio);
+  document.getElementById('btnRestaurarRelatorio').addEventListener('click', restaurarRelatorio);
   document.getElementById('btnLogout').addEventListener('click', () => {
     localStorage.removeItem('pipos_admin_token');
     token = null;
@@ -257,11 +259,46 @@ window.deletarProduto = async function (id) {
   }
 };
 
+// "Zerar relatório" não apaga produtos: guarda o maior id existente neste navegador
+// e o relatório passa a contar só os produtos cadastrados depois disso.
+const CHAVE_BASE_RELATORIO = 'pipos_relatorio_base';
+
+function lerBaseRelatorio() {
+  try {
+    const valor = Number(localStorage.getItem(CHAVE_BASE_RELATORIO));
+    return Number.isFinite(valor) && valor > 0 ? valor : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function zerarRelatorio() {
+  const ok = confirm('Zerar o relatório? Nenhum produto será apagado: os números voltam a zero e passam a contar só os produtos novos.');
+  if (!ok) return;
+  const maiorId = produtos.reduce((max, p) => Math.max(max, Number(p.id) || 0), 0);
+  try { localStorage.setItem(CHAVE_BASE_RELATORIO, String(maiorId || 1)); } catch (e) {}
+  atualizarRelatorio();
+}
+
+function restaurarRelatorio() {
+  try { localStorage.removeItem(CHAVE_BASE_RELATORIO); } catch (e) {}
+  atualizarRelatorio();
+}
+
 function atualizarRelatorio() {
-  const totalProdutos = produtos.length;
-  const produtosSemPreco = produtos.filter(p => Number(p.preco) === 0).length;
+  const base = lerBaseRelatorio();
+  const lista = produtos.filter(p => Number(p.id) > base);
+
+  const aviso = document.getElementById('relatorioAviso');
+  aviso.hidden = base === 0;
+  aviso.textContent = 'Relatório zerado: contando só os produtos cadastrados depois do reinício. Os produtos antigos continuam no site.';
+  document.getElementById('btnZerarRelatorio').hidden = base !== 0;
+  document.getElementById('btnRestaurarRelatorio').hidden = base === 0;
+
+  const totalProdutos = lista.length;
+  const produtosSemPreco = lista.filter(p => Number(p.preco) === 0).length;
   const produtosComPreco = totalProdutos - produtosSemPreco;
-  const valorTotal = produtos.reduce((acc, p) => acc + (Number(p.preco) > 0 ? Number(p.preco) : 0), 0);
+  const valorTotal = lista.reduce((acc, p) => acc + (Number(p.preco) > 0 ? Number(p.preco) : 0), 0);
 
   document.getElementById('totalProdutos').textContent = totalProdutos;
   document.getElementById('produtosSemPreco').textContent = produtosSemPreco;
@@ -269,7 +306,7 @@ function atualizarRelatorio() {
   document.getElementById('valorTotal').textContent = `R$ ${valorTotal.toFixed(2)}`;
 
   const porMarca = {};
-  produtos.forEach(p => {
+  lista.forEach(p => {
     porMarca[p.marca] = (porMarca[p.marca] || 0) + 1;
   });
 
